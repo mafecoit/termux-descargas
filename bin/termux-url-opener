@@ -1,0 +1,18 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Termux ejecuta este script al compartirle un enlace. Pregunta qué descargar.
+echo "¿Qué quieres descargar?"
+echo "  1) Video completo"
+echo "  2) Solo audio (música MP3)"
+read -r -p "Elige 1 o 2: " op
+case "$op" in
+  1) exec "$HOME/bin/descargar-video" "$@" ;;
+  2) yt-dlp --js-runtimes node --no-playlist \
+       -x --audio-format mp3 --audio-quality 0 \
+       --embed-metadata --embed-thumbnail --convert-thumbnails jpg \
+       --ppa "ThumbnailsConvertor+ffmpeg_o:-vf crop=\"min(iw\\,ih):min(iw\\,ih)\"" \
+       -P "$HOME/storage/downloads" \
+       -o "%(title).150B.%(ext)s" "$1" \
+       && echo "Listo: el MP3 está en Descargas" ;;
+  *) echo "Opción no válida" ;;
+esac
+read -r -p "Presiona Enter para cerrar"

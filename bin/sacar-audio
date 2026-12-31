@@ -1,0 +1,16 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Lista los 15 videos más recientes del celular y convierte a MP3 el que elijas.
+S=/storage/emulated/0
+mapfile -t v < <(find "$S/Download" "$S/DCIM" "$S/Movies" \
+  "$S/Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Video" \
+  -type f \( -iname '*.mp4' -o -iname '*.mkv' -o -iname '*.webm' -o -iname '*.mov' -o -iname '*.3gp' \) \
+  -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -15 | cut -d' ' -f2-)
+[ ${#v[@]} -eq 0 ] && { echo "No encontré videos"; exit 1; }
+for i in "${!v[@]}"; do echo "$((i+1))) $(basename "${v[i]}")"; done
+read -r -p "Número del video: " n
+[[ "$n" =~ ^[1-9][0-9]?$ ]] && [ "$n" -le ${#v[@]} ] || { echo "Número no válido"; exit 1; }
+f="${v[n-1]}"
+b="$(basename "$f")"
+o="$S/Download/${b%.*}.mp3"
+ffmpeg -hide_banner -loglevel error -stats -i "$f" -vn -c:a libmp3lame -q:a 0 "$o" \
+  && echo "Listo: $o"
