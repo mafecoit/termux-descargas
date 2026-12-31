@@ -1,4 +1,4 @@
-# Descargas con Termux
+# Descargador de video y MP3 para Android (Termux)
 
 Automatización en Bash para Android. Al compartir un enlace de video con Termux, pregunta qué descargar: el video completo o solo el audio en MP3. También saca el audio de los videos guardados en el celular.
 
